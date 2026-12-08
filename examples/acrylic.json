@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Titanium White",
+    "hex": "#f5f5f0",
+    "category": "Acrylic Paint",
+    "sub_category": "Matte"
+  },
+  {
+    "name": "Burnt Sienna",
+    "hex": "#8a3b12",
+    "category": "Acrylic Paint",
+    "sub_category": "Matte"
+  },
+  {
+    "name": "Ultramarine",
+    "hex": "#2b3a9e",
+    "category": "Acrylic Paint",
+    "sub_category": "Matte"
+  },
+  {
+    "name": "Sap Green",
+    "hex": "#507d2a",
+    "category": "Acrylic Paint",
+    "sub_category": "Matte"
+  },
+  {
+    "name": "Rich Gold",
+    "hex": "#d4af37",
+    "category": "Acrylic Paint",
+    "sub_category": "Metallic"
+  },
+  {
+    "name": "Copper",
+    "hex": "#b87333",
+    "category": "Acrylic Paint",
+    "sub_category": "Metallic"
+  },
+  {
+    "name": "Silver",
+    "hex": "#c0c0c0",
+    "category": "Acrylic Paint",
+    "sub_category": "Metallic"
+  }
+]
