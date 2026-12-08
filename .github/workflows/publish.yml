@@ -120,13 +120,21 @@ jobs:
         with:
           name: dist
           path: dist/
-      - name: Create release with dist files attached
+      # The package is already on PyPI when this job runs. A release created by
+      # hand for the same tag must not turn that run red, so attach the dist
+      # files to it instead of failing.
+      - name: Create the release, or attach dist files to the existing one
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: >
-          gh release create "$RELEASE_TAG" dist/*
-          --verify-tag
-          --title "$RELEASE_TAG"
-          --generate-notes
+        run: |
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; attaching dist files."
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+          else
+            gh release create "$RELEASE_TAG" dist/* \
+              --verify-tag \
+              --title "$RELEASE_TAG" \
+              --generate-notes
+          fi
