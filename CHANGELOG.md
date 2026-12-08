@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.2.0] - 2026-12-08
+
 - Change: the default output height now fits the content instead of always
   being at least 1280 pixels, so a small grid is no longer padded with empty
   space (one category with one to four colors is now 1440x344; an empty
