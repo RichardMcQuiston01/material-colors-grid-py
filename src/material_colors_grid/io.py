@@ -14,6 +14,7 @@ JSON document shape (keys are the Python field names, in snake_case)::
       "style": {
         "width": 1440,
         "height": 1280,
+        "fit_height": true,
         "cards_per_row": 4,
         "background_color": "#ffffff",
         "card_background_color": "#ffffff",
@@ -112,6 +113,7 @@ def _style_from_dict(raw: dict[str, Any]) -> Style:
     return Style(
         width=raw["width"],
         height=raw["height"],
+        fit_height=raw["fit_height"],
         cards_per_row=raw["cards_per_row"],
         background_color=raw["background_color"],
         card_background_color=raw["card_background_color"],

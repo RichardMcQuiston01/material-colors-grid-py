@@ -60,10 +60,15 @@ class WatermarkStyle:
 
 @dataclass(frozen=True, slots=True)
 class Style:
-    """Visual settings for the rendered grid."""
+    """Visual settings for the rendered grid.
+
+    ``fit_height`` (default ``True``) sizes the canvas height to the content;
+    when ``False`` the canvas is at least ``height`` pixels tall.
+    """
 
     width: int = 1440
     height: int = 1280
+    fit_height: bool = True
     cards_per_row: int = 4
     background_color: str = "#ffffff"
     card_background_color: str = "#ffffff"

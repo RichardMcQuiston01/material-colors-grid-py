@@ -14,9 +14,11 @@ from material_colors_grid.layout import (
     BAND_HEIGHT,
     CARD_GAP,
     CARD_HEIGHT,
+    HEADING_GAP,
     HEADING_HEIGHT,
     MARGIN,
     MIN_CARD_WIDTH,
+    SECTION_GAP,
 )
 
 
@@ -62,18 +64,113 @@ def test_cards_fit_within_canvas_without_overlap() -> None:
         assert left.rect.x + left.rect.width + CARD_GAP == right.rect.x
 
 
-def test_default_canvas_size_when_content_is_small() -> None:
-    category = Category(id="d", name="Default", colors=make_colors(2))
+def test_fit_height_default_is_true() -> None:
+    assert Style().fit_height is True
+
+
+def test_fit_height_one_card() -> None:
+    category = Category(id="d", name="Default", colors=make_colors(1))
     layout = layout_for((category,))
+    assert (layout.width, layout.height) == (1440, MARGIN + CARD_HEIGHT + MARGIN)
+    assert layout.height == 280
+
+
+def test_fit_height_wrapped_multi_row_grid() -> None:
+    category = Category(id="d", name="Default", colors=make_colors(10))
+    layout = layout_for((category,), Style(cards_per_row=4))
+    rows = 3
+    expected = MARGIN + rows * CARD_HEIGHT + (rows - 1) * CARD_GAP + MARGIN
+    assert layout.height == expected == 728
+
+
+def test_fit_height_with_header_and_footer() -> None:
+    style = Style(header=BandStyle(text="Top"), footer=BandStyle(text="Bottom"))
+    category = Category(id="d", name="Default", colors=make_colors(1))
+    layout = layout_for((category,), style)
+    assert layout.height == BAND_HEIGHT + MARGIN + CARD_HEIGHT + MARGIN + BAND_HEIGHT
+    assert layout.height == 480
+    assert layout.header is not None and layout.header.rect.y == 0
+    assert layout.footer is not None
+    assert layout.footer.rect.y == layout.height - BAND_HEIGHT
+    assert layout.footer.rect.y == layout.cards[0].rect.y + CARD_HEIGHT + MARGIN
+
+
+def test_fit_height_header_only_and_footer_only() -> None:
+    category = Category(id="d", name="Default", colors=make_colors(1))
+    header_only = layout_for((category,), Style(header=BandStyle(text="Top")))
+    footer_only = layout_for((category,), Style(footer=BandStyle(text="Bottom")))
+    assert header_only.height == 380
+    assert header_only.footer is None
+    assert footer_only.height == 380
+    assert footer_only.header is None
+
+
+def test_fit_height_with_headings_and_sub_categories() -> None:
+    category = Category(
+        id="a",
+        name="A",
+        colors=make_colors(1),
+        sub_categories=(Category(id="s", name="Sub", colors=make_colors(5)),),
+    )
+    layout = layout_for((category,), Style(cards_per_row=4))
+    section_a = HEADING_HEIGHT + HEADING_GAP + CARD_HEIGHT
+    section_sub = HEADING_HEIGHT + HEADING_GAP + 2 * CARD_HEIGHT + CARD_GAP
+    assert layout.height == MARGIN + section_a + SECTION_GAP + section_sub + MARGIN
+    assert layout.height == 40 + 264 + 32 + 488 + 40
+
+
+def test_fit_height_empty_document_is_margins_only() -> None:
+    layout = layout_for(())
+    assert layout.height == 2 * MARGIN
+    assert layout.cards == () and layout.headings == ()
+    only_default = layout_for((Category(id="d", name="Default"),))
+    assert only_default.height == 2 * MARGIN
+
+
+def test_fit_height_empty_document_with_bands() -> None:
+    style = Style(header=BandStyle(text="Top"), footer=BandStyle(text="Bottom"))
+    layout = layout_for((), style)
+    assert layout.height == BAND_HEIGHT + 2 * MARGIN + BAND_HEIGHT
+    assert layout.footer is not None
+    assert layout.footer.rect.y + BAND_HEIGHT == layout.height
+
+
+def test_fit_height_ignores_style_height() -> None:
+    category = Category(id="d", name="Default", colors=make_colors(1))
+    small = layout_for((category,), Style(height=1))
+    large = layout_for((category,), Style(height=5000))
+    assert small.height == large.height == 280
+
+
+def test_fit_height_does_not_change_width() -> None:
+    category = Category(id="d", name="Default", colors=make_colors(3))
+    assert layout_for((category,), Style(width=900)).width == 900
+    narrow = layout_for((category,), Style(width=200, cards_per_row=3))
+    assert narrow.width == 2 * MARGIN + 3 * MIN_CARD_WIDTH + 2 * CARD_GAP
+
+
+def test_fixed_height_default_canvas_size_when_content_is_small() -> None:
+    category = Category(id="d", name="Default", colors=make_colors(2))
+    layout = layout_for((category,), Style(fit_height=False))
     assert (layout.width, layout.height) == (1440, 1280)
+
+
+def test_fixed_height_uses_style_height_and_pins_footer() -> None:
+    style = Style(height=900, fit_height=False, footer=BandStyle(text="Bottom"))
+    category = Category(id="d", name="Default", colors=make_colors(1))
+    layout = layout_for((category,), style)
+    assert layout.height == 900
+    assert layout.footer is not None
+    assert layout.footer.rect.y == 900 - BAND_HEIGHT
 
 
 def test_canvas_grows_vertically_when_content_clipped() -> None:
     category = Category(id="d", name="Default", colors=make_colors(60))
-    layout = layout_for((category,))
+    layout = layout_for((category,), Style(fit_height=False))
     bottom = max(card.rect.y + card.rect.height for card in layout.cards)
     assert layout.height > 1280
     assert layout.height == bottom + MARGIN
+    assert layout_for((category,)).height == layout.height
 
 
 def test_canvas_grows_horizontally_when_cards_too_narrow() -> None:

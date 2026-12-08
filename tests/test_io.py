@@ -28,6 +28,7 @@ def make_document() -> ProjectDocument:
     style = Style(
         width=800,
         cards_per_row=3,
+        fit_height=False,
         card_font_color="#222",
         header=BandStyle(text="Colors", background_color="#eee"),
         watermark=WatermarkStyle(image_path="logo.png", scale=0.3, opacity=1.0),
@@ -44,6 +45,26 @@ def test_round_trip_equality() -> None:
 def test_round_trip_default_document() -> None:
     document = create_default_document()
     assert parse_imported_document(document_to_json(document)) == Ok(document)
+
+
+def test_fit_height_round_trips_both_values() -> None:
+    for value in (True, False):
+        document = ProjectDocument(style=Style(fit_height=value))
+        text = document_to_json(document)
+        assert json.loads(text)["style"]["fit_height"] is value
+        assert parse_imported_document(text) == Ok(document)
+
+
+def test_partial_document_without_fit_height_parses_as_true() -> None:
+    result = parse_imported_document('{"style": {"width": 800}}')
+    assert isinstance(result, Ok)
+    assert result.value.style.fit_height is True
+
+
+def test_non_boolean_fit_height_is_rejected_with_path() -> None:
+    result = parse_imported_document('{"style": {"fit_height": 1}}')
+    assert isinstance(result, Err)
+    assert "style.fit_height 1 is invalid" in result.error
 
 
 def test_compact_json_round_trip() -> None:

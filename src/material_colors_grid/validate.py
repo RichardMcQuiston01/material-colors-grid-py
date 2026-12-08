@@ -345,6 +345,7 @@ def _validate_style(path: str, style: object) -> str | None:
         *_POSITIVE_INT_STYLE_KEYS,
         *_NON_NEGATIVE_INT_STYLE_KEYS,
         *_HEX_STYLE_KEYS,
+        "fit_height",
         "card_font_color",
         *_BAND_KEYS,
         "watermark",
@@ -357,6 +358,8 @@ def _validate_style(path: str, style: object) -> str | None:
         error = _check_int(f"{path}.{key}", style[key], 1, _MAXIMUM_BY_STYLE_KEY[key])
         if error is not None:
             return error
+    if not isinstance(style["fit_height"], bool):
+        return _invalid(f"{path}.fit_height", style["fit_height"], "true or false")
     for key in _NON_NEGATIVE_INT_STYLE_KEYS:
         error = _check_int(f"{path}.{key}", style[key], 0)
         if error is not None:

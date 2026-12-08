@@ -126,3 +126,8 @@ def test_schema_returns_independent_copy() -> None:
     first = document_json_schema()
     first["title"] = "changed"
     assert document_json_schema()["title"] == "ProjectDocument"
+
+
+def test_schema_fit_height_is_boolean_defaulting_to_true() -> None:
+    node = document_json_schema()["$defs"]["style"]["properties"]["fit_height"]
+    assert node == {"type": "boolean", "default": True}

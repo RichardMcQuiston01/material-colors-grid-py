@@ -97,6 +97,7 @@ DOCUMENT_JSON_SCHEMA: Final[dict[str, Any]] = {
             "properties": {
                 "width": {"type": "integer", "minimum": 1, "default": 1440},
                 "height": {"type": "integer", "minimum": 1, "default": 1280},
+                "fit_height": {"type": "boolean", "default": True},
                 "cards_per_row": {"type": "integer", "minimum": 1, "default": 4},
                 "background_color": {**_HEX, "default": "#ffffff"},
                 "card_background_color": {**_HEX, "default": "#ffffff"},

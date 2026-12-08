@@ -66,7 +66,10 @@ easy to test.
 - A sole "Default" category prints **no header**.
 - Header/footer bands render only when they have text.
 - Card font color `"auto"` picks a readable color using WCAG contrast.
-- Default canvas is 1440x1280; grow the canvas if content would be clipped.
+- Default canvas width is 1440. The height fits the content (header band,
+  margins, cards, footer band) unless `style.fit_height` is false, in which
+  case it is at least `style.height` (default 1280). Either way the canvas
+  grows if content would be clipped.
 - Watermark: the caller supplies the image (CLI `--watermark IMAGE_PATH`,
   library `watermark_image=`); a document's `style.watermark.image_path` is
   ignored and never opened. Position (e.g. `bottom-right`), scale, opacity.
@@ -119,7 +122,7 @@ material-colors-grid --version
 Rules:
 
 - **JSON in, JSON out.** With `--json`, stdout is a single JSON object, e.g.
-  `{"ok": true, "output": "grid.png", "width": 1440, "height": 1280, "format": "png"}`
+  `{"ok": true, "output": "grid.png", "width": 1440, "height": 344, "format": "png"}`
   or `{"ok": false, "error": "..."}`.
 - Accept a full document, or a simple color list for quick use:
   `[{"name": "Matte Black", "hex": "#111111", "category": "PLA"}]`.
