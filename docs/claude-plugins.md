@@ -75,7 +75,7 @@ Success (exit code `0`):
   "ok": true,
   "output": "grid.png",
   "width": 1440,
-  "height": 1280,
+  "height": 344,
   "format": "png"
 }
 ```
@@ -99,8 +99,8 @@ Rules the plugin can rely on:
   the seller as is.
 
 Useful flags: `--format png|jpg|gif`, `--quality` (JPEG), `--cards-per-row`,
-`--header-text`, `--footer-text`, `--watermark <image>`. To check a list
-without rendering, use `validate`.
+`--header-text`, `--footer-text`, `--watermark <image>`, `--no-fit-height`.
+To check a list without rendering, use `validate`.
 
 ## 4. Subprocess example
 
@@ -199,7 +199,7 @@ if isinstance(rendered, Err):
 saved = save_image(rendered.value, Path("grid.png"))
 if isinstance(saved, Err):
     raise SystemExit(saved.error)
-print(saved.value, rendered.value.size)  # grid.png (1440, 1280)
+print(saved.value, rendered.value.size)  # grid.png (1440, 344)
 ```
 
 ## 5. Attach the image to the listing
@@ -219,10 +219,12 @@ only produces the file. Before uploading:
 Etsy's image requirements change; check the current Etsy Seller Handbook
 before relying on numbers. These are assumptions, not Etsy rules:
 
-- The default 1440x1280 canvas is fine for a listing image. The grid grows
-  taller when there are many colors, so a very long list can produce a tall
-  image that Etsy crops or shrinks in thumbnails. Prefer more
-  `--cards-per-row` or splitting by category over a very tall image.
+- The canvas is 1440 pixels wide and exactly as tall as its content, so a
+  short list gives a short image (one category with one to four colors is
+  1440x344). Pass `--no-fit-height` to get at least the fixed 1280 pixel
+  height. A very long list produces a tall image that Etsy crops or shrinks
+  in thumbnails. Prefer more `--cards-per-row` or splitting by category over
+  a very tall image.
 - PNG keeps text crisp and is the safe default. Use JPG (`--quality 85-90`)
   if file size matters. GIF is limited to 256 colors and rarely better for
   swatches.

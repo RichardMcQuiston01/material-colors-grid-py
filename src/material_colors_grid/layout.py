@@ -16,9 +16,11 @@ Geometry (all values in pixels, origin at top-left):
   ``style.cards_per_row`` (values below 1 act as 1). Card width is derived so
   a row fills the content width, but never drops below ``MIN_CARD_WIDTH``;
   if it would, the canvas widens instead.
-* Canvas width is ``max(style.width, required width)`` and canvas height is
-  ``max(style.height, content bottom + MARGIN + footer height)``, so content
-  is never clipped.
+* Canvas width is ``max(style.width, required width)``. The content height is
+  ``content bottom + MARGIN + footer height``. With ``style.fit_height`` (the
+  default) the canvas height is exactly the content height; without it the
+  canvas height is ``max(style.height, content height)``. Either way content
+  is never clipped, and an empty grid is still ``2 * MARGIN`` tall at least.
 """
 
 from __future__ import annotations
@@ -111,7 +113,9 @@ def compute_layout(render_model: RenderModel, style: Style) -> Layout:
 
     Returns:
         A frozen ``Layout``. Bands are ``None`` when their text is empty.
-        The canvas grows past ``style.width``/``style.height`` if needed.
+        The canvas width grows past ``style.width`` if needed. The height fits
+        the content when ``style.fit_height`` is true, else it is at least
+        ``style.height``.
     """
     columns: int = max(1, style.cards_per_row)
     flattened: list[RenderCategory] = _flatten(render_model.categories)
@@ -171,7 +175,10 @@ def compute_layout(render_model: RenderModel, style: Style) -> Layout:
             cursor_y += rows * CARD_HEIGHT + (rows - 1) * CARD_GAP
 
     footer_height: int = BAND_HEIGHT if has_footer else 0
-    canvas_height: int = max(style.height, cursor_y + MARGIN + footer_height)
+    content_height: int = cursor_y + MARGIN + footer_height
+    canvas_height: int = (
+        content_height if style.fit_height else max(style.height, content_height)
+    )
 
     header: BandLayout | None = None
     if has_header:

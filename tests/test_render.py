@@ -21,7 +21,7 @@ from material_colors_grid import (
     render_to_image,
     save_image,
 )
-from material_colors_grid.layout import BAND_HEIGHT, Layout
+from material_colors_grid.layout import BAND_HEIGHT, CARD_HEIGHT, MARGIN, Layout
 
 GOLDEN_DIR: Path = Path(__file__).parent / "golden"
 RGB = tuple[int, int, int]
@@ -79,7 +79,7 @@ def swatch_sample(image: Image.Image, document: ProjectDocument, index: int) -> 
 
 def test_size_mode_and_background() -> None:
     image = render(make_document(colors_from("#ff0000")))
-    assert image.size == (1440, 1280)
+    assert image.size == (1440, 2 * MARGIN + CARD_HEIGHT)
     assert image.mode == "RGBA"
     assert pixel(image, 2, 2) == (255, 255, 255)
 
@@ -242,7 +242,9 @@ def test_invalid_style_color_is_err_naming_field() -> None:
 
 def test_empty_document_renders_blank_canvas() -> None:
     image = render(ProjectDocument())
-    assert image.size == (1440, 1280)
+    assert image.size == (1440, 2 * MARGIN)
+    fixed = render(ProjectDocument(style=Style(fit_height=False)))
+    assert fixed.size == (1440, 1280)
 
 
 def _watermark(color: RGB = (255, 0, 0)) -> Image.Image:
@@ -251,7 +253,8 @@ def _watermark(color: RGB = (255, 0, 0)) -> Image.Image:
 
 def test_watermark_bottom_right_and_scale() -> None:
     style = Style(
-        watermark=WatermarkStyle(position="bottom-right", scale=0.1, opacity=1.0)
+        watermark=WatermarkStyle(position="bottom-right", scale=0.1, opacity=1.0),
+        fit_height=False,
     )
     document = make_document((), style=style)
     image = render(document, _watermark())
@@ -273,21 +276,28 @@ def test_watermark_other_positions() -> None:
                 position=position,
                 scale=0.1,
                 opacity=1.0,
-            )
+            ),
+            fit_height=False,
         )
         image = render(make_document((), style=style), _watermark())
         assert pixel(image, *point) == (255, 0, 0), position
 
 
 def test_watermark_opacity_blends() -> None:
-    style = Style(watermark=WatermarkStyle(position="center", scale=0.1, opacity=0.5))
+    style = Style(
+        watermark=WatermarkStyle(position="center", scale=0.1, opacity=0.5),
+        fit_height=False,
+    )
     image = render(make_document((), style=style), _watermark((0, 0, 0)))
     red, green, blue = pixel(image, 720, 640)
     assert 120 <= red <= 135 and red == green == blue
 
 
 def test_no_watermark_when_image_not_given() -> None:
-    style = Style(watermark=WatermarkStyle(position="center", scale=0.1, opacity=1.0))
+    style = Style(
+        watermark=WatermarkStyle(position="center", scale=0.1, opacity=1.0),
+        fit_height=False,
+    )
     assert pixel(render(make_document((), style=style)), 720, 640) == (255, 255, 255)
 
 
@@ -469,3 +479,19 @@ def test_golden_gif_round_trip_close_to_png() -> None:
     gif = Image.open(io.BytesIO(encode(image, "gif"))).convert("RGB")
     difference = ImageChops.difference(gif, image.convert("RGB"))
     assert sum(ImageStat.Stat(difference).mean) / 3 < 2.0
+
+
+def test_rendered_size_matches_layout_for_fit_and_fixed_height() -> None:
+    for fit_height in (True, False):
+        style = Style(
+            fit_height=fit_height,
+            header=BandStyle(text="Top"),
+            footer=BandStyle(text="Bottom"),
+        )
+        document = make_document(colors_from("#112233", "#445566"), style=style)
+        layout = layout_of(document)
+        assert render(document).size == (layout.width, layout.height)
+    fitted = layout_of(
+        make_document(colors_from("#112233"), style=Style(footer=BandStyle(text="x")))
+    )
+    assert fitted.height == MARGIN + CARD_HEIGHT + MARGIN + BAND_HEIGHT

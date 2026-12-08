@@ -22,6 +22,18 @@ def test_partial_style_keeps_provided_and_fills_rest() -> None:
     assert result["style"]["watermark"]["position"] == "bottom-right"
 
 
+def test_missing_fit_height_defaults_to_true() -> None:
+    result: Any = normalize_document({"style": {"width": 800}})
+    assert result["style"]["fit_height"] is True
+
+
+def test_provided_fit_height_is_kept_and_null_defaults() -> None:
+    kept: Any = normalize_document({"style": {"fit_height": False}})
+    assert kept["style"]["fit_height"] is False
+    null: Any = normalize_document({"style": {"fit_height": None}})
+    assert null["style"]["fit_height"] is True
+
+
 def test_missing_ids_and_lists_are_filled() -> None:
     result: Any = normalize_document(
         {"categories": [{"name": "PLA", "colors": [{"name": "A", "hex": "#fff"}]}]}
