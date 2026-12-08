@@ -45,7 +45,7 @@ commits only. Releases are published to PyPI by pushing a `vX.Y.Z` tag on
 ### Stage 5: Release
 
 - [x] On `dev`: bump version, date the `CHANGELOG.md` entry (`feature/release-0.1.0`).
-- [ ] PR `dev` -> `main` (merge commit), then the owner pushes `v0.1.0`.
+- [x] PR `dev` -> `main` (merge commit), then the owner pushes `v0.1.0`.
 
 ## PyPI publish pipeline (`publish.yml`)
 
