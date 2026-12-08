@@ -353,7 +353,9 @@ def render_to_image(
 
     Returns:
         ``Ok(image)`` with an RGBA image whose size is the computed layout
-        size (the canvas grows when content would be clipped), or ``Err``
+        size (the height fits the content unless ``style.fit_height`` is false, in
+        which case it is at least ``style.height``; the width grows when cards
+        would be too narrow), or ``Err``
         naming the style field when a style color, watermark scale, opacity
         or position is invalid, or when the document or the computed canvas
         exceeds the limits in ``material_colors_grid.limits`` (checked before

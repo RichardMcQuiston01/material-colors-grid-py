@@ -170,6 +170,14 @@ def build_parser() -> argparse.ArgumentParser:
     render.add_argument(
         "--cards-per-row", type=_positive_int, metavar="N", help="cards per row"
     )
+    render.add_argument(
+        "--fit-height",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="fit the canvas height to the content, or with --no-fit-height "
+        "use at least the document's style.height "
+        "(default: the document's style.fit_height, which is true)",
+    )
 
     validate = subparsers.add_parser(
         "validate", allow_abbrev=False, help="validate a document or color list"
@@ -250,7 +258,7 @@ def _resolve_format(explicit: str | None, output: str) -> Ok[ImageFormat] | CliF
 def _apply_overrides(
     document: ProjectDocument, args: argparse.Namespace
 ) -> ProjectDocument:
-    """Apply ``--header-text``, ``--footer-text`` and ``--cards-per-row``."""
+    """Apply the style flags: header/footer text, cards per row, fit height."""
     style = document.style
     if args.header_text is not None:
         style = dataclasses.replace(
@@ -262,6 +270,8 @@ def _apply_overrides(
         )
     if args.cards_per_row is not None:
         style = dataclasses.replace(style, cards_per_row=args.cards_per_row)
+    if args.fit_height is not None:
+        style = dataclasses.replace(style, fit_height=args.fit_height)
     return dataclasses.replace(document, style=style)
 
 

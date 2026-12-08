@@ -69,7 +69,10 @@ styled = replace(
 )
 ```
 
-The default canvas is 1440x1280. It grows when content would be clipped.
+The default canvas is 1440 pixels wide and exactly as tall as its content, so
+a small grid is a short image. Set `style.fit_height` to `False` to use at
+least `style.height` (default 1280) instead. The canvas grows when content
+would be clipped.
 
 ## Render and save an image
 
@@ -82,7 +85,7 @@ from material_colors_grid import Err, render_to_image, save_image
 rendered = render_to_image(document)
 if isinstance(rendered, Err):
     raise SystemExit(rendered.error)
-image = rendered.value  # RGBA, 1440x1280 for this document
+image = rendered.value  # RGBA, 1440x344 for this document
 
 for filename in ("grid.png", "grid.jpg", "grid.gif"):
     saved = save_image(image, filename)
@@ -185,13 +188,14 @@ material-colors-grid --version
 ```
 
 Other `render` flags: `--quality`, `--watermark`, `--header-text`,
-`--footer-text`, `--cards-per-row`.
+`--footer-text`, `--cards-per-row`, `--fit-height` / `--no-fit-height`
+(`--no-fit-height` restores the fixed `style.height`, 1280 by default).
 
 With `--json`, stdout is one JSON object and nothing else:
 
 ```bash
 material-colors-grid render --colors colors.json --output grid.png --json
-# {"ok": true, "output": "grid.png", "width": 1440, "height": 1280, "format": "png"}
+# {"ok": true, "output": "grid.png", "width": 1440, "height": 640, "format": "png"}
 # {"ok": false, "error": "..."}
 ```
 

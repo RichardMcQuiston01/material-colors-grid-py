@@ -121,6 +121,10 @@ def test_missing_top_level_keys() -> None:
     [
         (("style", "width"), 0, "style.width 0 is invalid"),
         (("style", "width"), True, "style.width true is invalid"),
+        (("style", "fit_height"), 1, "style.fit_height 1 is invalid"),
+        (("style", "fit_height"), 0, "style.fit_height 0 is invalid"),
+        (("style", "fit_height"), "true", 'style.fit_height "true" is invalid'),
+        (("style", "fit_height"), None, "style.fit_height null is invalid"),
         (("style", "cards_per_row"), "4", 'style.cards_per_row "4" is invalid'),
         (("style", "card_border_thickness"), -1, "style.card_border_thickness -1"),
         (("style", "background_color"), "white", 'style.background_color "white"'),
@@ -147,6 +151,19 @@ def test_invalid_fields_report_path_and_value(
     result = validate_project_document(raw)
     assert isinstance(result, Err)
     assert fragment in result.error
+
+
+def test_fit_height_booleans_are_valid() -> None:
+    for value in (True, False):
+        raw = make_valid()
+        raw["style"]["fit_height"] = value
+        assert is_project_document(raw)
+
+
+def test_missing_fit_height_is_reported() -> None:
+    raw = make_valid()
+    del raw["style"]["fit_height"]
+    assert validate_project_document(raw) == Err("style.fit_height is missing")
 
 
 def test_auto_and_hex_font_colors_valid() -> None:

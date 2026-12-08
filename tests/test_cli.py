@@ -59,9 +59,81 @@ def test_render_from_input_json(
         "ok": True,
         "output": str(output),
         "width": 1440,
-        "height": 1280,
+        "height": 80,
         "format": "png",
     }
+
+
+def render_size(
+    capsys: pytest.CaptureFixture[str], argv: list[str], output: Path
+) -> tuple[int, tuple[int, int], tuple[int, int]]:
+    """Run ``render --json``; return exit code, reported size, file size."""
+    code, payload, _ = run_json(capsys, [*argv, "--output", str(output)])
+    assert code == 0
+    reported = (payload["width"], payload["height"])
+    assert isinstance(reported[0], int) and isinstance(reported[1], int)
+    with Image.open(output) as image:
+        return code, (reported[0], reported[1]), image.size
+
+
+def test_render_reports_fitted_height_for_one_color(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    colors = write_colors(tmp_path, [{"name": "Red", "hex": "#ff0000"}])
+    code, reported, actual = render_size(
+        capsys, ["render", "--colors", str(colors)], tmp_path / "one.png"
+    )
+    assert code == 0
+    assert reported == actual == (1440, 280)
+
+
+def test_no_fit_height_flag_restores_fixed_height(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    colors = write_colors(tmp_path, [{"name": "Red", "hex": "#ff0000"}])
+    _, reported, actual = render_size(
+        capsys,
+        ["render", "--colors", str(colors), "--no-fit-height"],
+        tmp_path / "fixed.png",
+    )
+    assert reported == actual == (1440, 1280)
+
+
+def test_fit_height_flag_overrides_document_false(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    document = json.loads(document_to_json(create_default_document()))
+    document["style"]["fit_height"] = False
+    path = tmp_path / "doc.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    base = ["render", "--input", str(path)]
+    _, from_document, _ = render_size(capsys, base, tmp_path / "a.png")
+    _, forced_fit, _ = render_size(capsys, [*base, "--fit-height"], tmp_path / "b.png")
+    assert from_document == (1440, 1280)
+    assert forced_fit == (1440, 80)
+
+
+def test_no_fit_height_flag_overrides_document_true(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, reported, _ = render_size(
+        capsys,
+        ["render", "--input", str(write_document(tmp_path)), "--no-fit-height"],
+        tmp_path / "c.png",
+    )
+    assert reported == (1440, 1280)
+
+
+def test_invalid_fit_height_in_document_exits_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    document = json.loads(document_to_json(create_default_document()))
+    document["style"]["fit_height"] = "yes"
+    path = tmp_path / "doc.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    code, payload, _ = run_json(capsys, ["validate", "--input", str(path)])
+    assert code == 2
+    assert 'style.fit_height "yes" is invalid' in str(payload["error"])
 
 
 def test_render_from_colors_end_to_end_matches_reported_size(
@@ -233,7 +305,7 @@ def test_human_output_and_stderr_errors(
     )
     captured = capsys.readouterr()
     assert code == 0
-    assert captured.out == f"Wrote {output} (1440x1280 png)\n"
+    assert captured.out == f"Wrote {output} (1440x640 png)\n"
     assert captured.err == ""
     code = main(["validate", "--input", str(tmp_path / "nope.json")])
     captured = capsys.readouterr()

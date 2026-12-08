@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## [0.2.0] - 2026-12-08
+
+- Change: the default output height now fits the content instead of always
+  being at least 1280 pixels, so a small grid is no longer padded with empty
+  space (one category with one to four colors is now 1440x344; an empty
+  document is 1440x80). The `--json` `height` reports the fitted size. Width
+  is unchanged. To restore the fixed height, set `style.fit_height` to
+  `false` in the document or pass `--no-fit-height`.
+- Add `style.fit_height` (boolean, default `true`) to the document model,
+  JSON format and JSON Schema, and the `--fit-height` / `--no-fit-height`
+  flags to `render` (they override the document; omitted, the document's
+  value is used). A non-boolean `style.fit_height` is rejected as invalid
+  input (exit code 2). Documents without the key behave as `true`.
+
 ## [0.1.0] - 2026-11-11
 
 First release.

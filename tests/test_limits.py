@@ -381,7 +381,9 @@ def test_render_rejects_oversize_pixels_before_allocating(
 ) -> None:
     forbid_allocation(monkeypatch)
     message = error_of(
-        render_to_image(single_color_document(Style(width=8192, height=8192)))
+        render_to_image(
+            single_color_document(Style(width=8192, height=8192, fit_height=False))
+        )
     )
     assert "Computed canvas 8192x8192 = 67108864 pixels" in message
     assert "maximum of 50000000" in message
@@ -520,7 +522,7 @@ def test_extreme_aspect_watermark_is_clamped(
         return original(self, new_size, *args, **kwargs)
 
     monkeypatch.setattr(Image.Image, "resize", recording_resize)
-    style = Style(watermark=WatermarkStyle(scale=1.0, opacity=1.0))
+    style = Style(watermark=WatermarkStyle(scale=1.0, opacity=1.0), fit_height=False)
     watermark = Image.new("RGBA", size, (255, 0, 0, 255))
     result = render_to_image(single_color_document(style), watermark_image=watermark)
     assert isinstance(result, Ok)
@@ -533,7 +535,10 @@ def test_extreme_aspect_watermark_is_clamped(
 
 
 def test_normal_watermark_size_is_unchanged() -> None:
-    style = Style(watermark=WatermarkStyle(scale=0.25, opacity=1.0, position="center"))
+    style = Style(
+        watermark=WatermarkStyle(scale=0.25, opacity=1.0, position="center"),
+        fit_height=False,
+    )
     watermark = Image.new("RGBA", (100, 50), (0, 0, 255, 255))
     result = render_to_image(single_color_document(style), watermark_image=watermark)
     assert isinstance(result, Ok)
