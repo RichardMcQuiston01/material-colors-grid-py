@@ -1,7 +1,8 @@
 """Domain models for a color grid document.
 
-Mirrors the document shape of the TypeScript package
-``@richardmcquiston01/material-colors-grid`` so documents are portable.
+Frozen dataclasses holding user-authored data only. ``io`` converts them to
+and from the document's JSON format, and ``layout`` derives positions from
+them; nothing derived is stored here.
 """
 
 from __future__ import annotations

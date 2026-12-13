@@ -67,8 +67,8 @@ def create_sub_category(
 ) -> Category:
     """Create a category intended to be nested under another category.
 
-    Sub-categories have the same shape as categories; this function exists for
-    parity with the TypeScript API.
+    Sub-categories have the same shape as categories; this function exists so
+    that call sites say which level they are building.
 
     Args:
         name: Display name.
