@@ -12,7 +12,7 @@ def test_ok_and_err_are_distinguishable() -> None:
     assert check(Err("bad hex")) == "bad hex"
 
 
-def test_default_document_matches_typescript_defaults() -> None:
+def test_default_document_is_empty_with_default_canvas_size() -> None:
     document: ProjectDocument = ProjectDocument()
     assert (document.style.width, document.style.height) == (1440, 1280)
     assert document.categories == ()
