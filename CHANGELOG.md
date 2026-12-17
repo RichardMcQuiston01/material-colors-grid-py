@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## [0.2.1] - 2026-12-17
+
+Documentation only; no behavior change.
+
+- Add sample output images to the README and a new `docs/examples.md` page that
+  shows each image with the command that made it. The color lists they were
+  rendered from are in the new `examples/` folder.
+- Remove leftover wording that described the package as mirroring the
+  TypeScript package, from the `models` module docstring, the
+  `create_sub_category` docstring and a test name.
+
 ## [0.2.0] - 2026-12-08
 
 - Change: the default output height now fits the content instead of always
