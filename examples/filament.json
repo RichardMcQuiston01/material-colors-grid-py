@@ -1,0 +1,14 @@
+[
+  { "name": "Matte Black", "hex": "#111111", "category": "PLA" },
+  { "name": "Signal Red", "hex": "#d62828", "category": "PLA" },
+  { "name": "Forest Green", "hex": "#228b22", "category": "PLA" },
+  { "name": "Sky Blue", "hex": "#87ceeb", "category": "PLA" },
+  { "name": "Sunshine", "hex": "#ffd700", "category": "PLA" },
+  { "name": "Snow White", "hex": "#fafafa", "category": "PLA" },
+  { "name": "Purple", "hex": "#6a0dad", "category": "PETG" },
+  { "name": "Teal", "hex": "#008080", "category": "PETG" },
+  { "name": "Grey", "hex": "#808080", "category": "PETG" },
+  { "name": "Pink", "hex": "#ff69b4", "category": "PETG" },
+  { "name": "Orange", "hex": "#ff7f00", "category": "PETG" },
+  { "name": "Clear", "hex": "#eeeeee", "category": "PETG" }
+]

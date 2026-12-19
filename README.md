@@ -104,6 +104,13 @@ material-colors-grid render --colors colors.json --output grid.png
 
 From Python, `parse_color_list(text)` turns the same list into a document.
 
+Sample output (a color list with two categories, a header and a footer):
+
+![Filament colors grid with PETG and PLA sections, a header and a footer](https://raw.githubusercontent.com/RichardMcQuiston01/material-colors-grid-py/main/docs/images/filament.png)
+
+More samples, and the commands that made them, are in
+[docs/examples.md](docs/examples.md).
+
 ### Claude Plugins
 
 The CLI is designed for Claude Plugins, such as an Etsy plugin that builds a
